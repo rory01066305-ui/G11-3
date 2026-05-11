@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聯發科技企業策略分析 (MediaTek) - G11</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js for State Management -->
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .perspective-1000 { perspective: 1000px; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .transform-style-3d { transform-style: preserve-3d; }
+    </style>
+</head>
+<body 
+    x-data="appData()" 
+    :class="theme === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-slate-50 text-slate-800'"
+    class="min-h-screen flex flex-col font-sans transition-colors duration-500"
+>
+
+    <!-- Navigation Header -->
+    <nav 
+        :class="theme === 'dark' ? 'bg-slate-900/90 border-slate-700' : 'bg-white/90 border-slate-200'"
+        class="fixed w-full z-50 top-0 backdrop-blur-md border-b shadow-sm"
+    >
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="font-bold text-lg flex items-center gap-2 cursor-pointer transition-all hover:scale-105" @click="currentPage = 'home'">
+                <i data-lucide="cpu" class="text-indigo-500 w-6 h-6"></i>
+                <span class="tracking-tight hidden sm:inline">G11 MediaTek</span>
+            </div>
+
+            <!-- Nav Links (Desktop) -->
+            <div class="hidden lg:flex gap-6 text-xs font-bold uppercase tracking-widest">
+                <template x-for="page in ['home', 'overview', 'analysis', 'performance', 'interactive', 'team']" :key="page">
+                    <button 
+                        @click="currentPage = page"
+                        :class="currentPage === page ? 'text-indigo-600' : 'opacity-60'"
+                        class="transition-all hover:text-indigo-500 relative py-1"
+                    >
+                        <span x-text="translations[lang].nav[page]"></span>
+                        <template x-if="currentPage === page">
+                            <span class="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-500 rounded-full animate-pulse"></span>
+                        </template>
+                    </button>
+                </template>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-2 border-l pl-4 border-slate-200 dark:border-slate-700">
+                <!-- TTS Button -->
+                <button @click="handleVoiceNavigation()" class="p-2 rounded-lg flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 group" title="語音導覽">
+                    <i data-lucide="volume-2" class="text-indigo-500 w-5 h-5 group-hover:scale-110 transition"></i>
+                </button>
+
+                <!-- Language Toggle -->
+                <button @click="toggleLang()" class="p-2 rounded-lg flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs font-bold">
+                    <i data-lucide="languages" class="text-blue-500 w-5 h-5"></i>
+                    <span x-text="lang === 'zh' ? 'EN' : '中'"></span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button @click="toggleTheme()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform active:rotate-180">
+                    <template x-if="theme === 'dark'">
+                        <i data-lucide="sun" class="text-yellow-400 w-5 h-5"></i>
+                    </template>
+                    <template x-if="theme === 'light'">
+                        <i data-lucide="moon" class="text-slate-500 w-5 h-5"></i>
+                    </template>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-20 max-w-6xl w-full mx-auto px-4 flex-grow">
+        
+        <!-- Home Page -->
+        <div x-show="currentPage === 'home'" class="animate-fade-in-up" x-transition>
+            <section class="text-center py-16">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 mb-8 border border-indigo-200 shadow-sm">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                    </span>
+                    1142 國際策略管理期末專案
+                </div>
+                <h1 class="text-5xl md:text-6xl font-black tracking-tighter mb-8 leading-tight">
+                    聯發科技 <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-blue-500 to-indigo-600">MediaTek</span><br>企業策略分析報告
+                </h1>
+                <p class="text-lg md:text-xl max-w-3xl mx-auto mb-12 opacity-80 leading-relaxed font-medium" x-text="translations[lang].hero.subtitle"></p>
+                
+                <div class="flex flex-wrap justify-center gap-4 mb-16">
+                    <button @click="currentPage = 'overview'" class="px-8 py-3 bg-indigo-600 text-white rounded-full font-bold shadow-lg shadow-indigo-200 dark:shadow-none hover:bg-indigo-700 transition transform hover:-translate-y-1">
+                        開始探索報告
+                    </button>
+                    <button @click="handleVoiceNavigation()" class="px-8 py-3 border-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 rounded-full font-bold hover:bg-indigo-50 dark:hover:bg-slate-800 transition transform hover:-translate-y-1 flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-5 h-5"></i>
+                        聆聽語音簡介
+                    </button>
+                </div>
+            </section>
+
+            <!-- Feature Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div :class="theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100 shadow-xl'" class="p-8 rounded-3xl border group hover:border-indigo-400 transition-all">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-12 transition">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" x-text="translations[lang].motivation.title"></h3>
+                    <p class="text-sm opacity-70 leading-loose" x-text="translations[lang].motivation.content"></p>
+                </div>
+
+                <div :class="theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100 shadow-xl'" class="p-8 rounded-3xl border group hover:border-blue-400 transition-all lg:col-span-2">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <i data-lucide="headphones" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-4">聽聽我們的專案音檔</h3>
+                            <p class="text-sm opacity-70 mb-6 max-w-md">本音檔由 AI 生成，完整涵蓋了我們對於聯發科技在 5G 與邊緣 AI 市場競爭優勢的初步研究發現與小組核心論點。</p>
+                        </div>
+                        <div class="hidden sm:block">
+                             <div class="w-24 h-24 bg-gradient-to-br from-indigo-500 to-blue-500 rounded-full flex items-center justify-center animate-pulse">
+                                 <i data-lucide="mic" class="text-white w-10 h-10"></i>
+                             </div>
+                        </div>
+                    </div>
+                    <audio controls class="w-full h-12 rounded-xl border border-blue-200 dark:border-slate-600" :src="audioUrl">
+                        您的瀏覽器不支援播放。
+                    </audio>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overview Page -->
+        <div x-show="currentPage === 'overview'" class="animate-fade-in-up space-y-10" x-cloak>
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-2 h-10 bg-indigo-600 rounded-full"></div>
+                <h2 class="text-3xl font-black tracking-tight" x-text="translations[lang].overview.title"></h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div :class="theme === 'dark' ? 'bg-slate-800 border-indigo-900/50' : 'bg-indigo-50 border-indigo-100'" class="p-8 rounded-3xl border-2">
+                    <h3 class="text-indigo-600 font-black text-xl mb-4" x-text="translations[lang].overview.vision"></h3>
+                    <p class="font-medium" x-text="translations[lang].overview.visionDesc"></p>
+                </div>
+                <div :class="theme === 'dark' ? 'bg-slate-800 border-blue-900/50' : 'bg-blue-50 border-blue-100'" class="p-8 rounded-3xl border-2">
+                    <h3 class="text-blue-600 font-black text-xl mb-4" x-text="translations[lang].overview.mission"></h3>
+                    <p class="font-medium" x-text="translations[lang].overview.missionDesc"></p>
+                </div>
+                <div :class="theme === 'dark' ? 'bg-slate-800 border-violet-900/50' : 'bg-violet-50 border-violet-100'" class="p-8 rounded-3xl border-2">
+                    <h3 class="text-violet-600 font-black text-xl mb-4" x-text="translations[lang].overview.value"></h3>
+                    <p class="font-medium" x-text="translations[lang].overview.valueDesc"></p>
+                </div>
+            </div>
+
+            <!-- Organization & Key Facts -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white shadow-xl'" class="p-8 rounded-3xl border">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="info" class="text-indigo-500"></i>
+                        基本資料與關鍵數據
+                    </h3>
+                    <div class="grid grid-cols-2 gap-y-8 gap-x-4">
+                        <template x-for="(val, key) in translations[lang].overview.metrics" :key="key">
+                            <div>
+                                <span class="text-[10px] opacity-40 block uppercase tracking-widest font-black mb-1" x-text="key"></span>
+                                <span class="font-bold text-sm" x-text="val"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white shadow-xl'" class="p-8 rounded-3xl border">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="layers" class="text-indigo-500"></i>
+                        事業單位與層級架構
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-indigo-600 text-white font-bold text-center">集團層級 (Group Level)</div>
+                        <i data-lucide="arrow-down" class="mx-auto w-4 h-4 opacity-30"></i>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-center text-xs font-bold">行動通訊事業部 (Mobile)</div>
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-center text-xs font-bold">智慧裝置事業部 (IoT)</div>
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-center text-xs font-bold">無線連接事業部 (WCN)</div>
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-center text-xs font-bold">客製化晶片 (ASIC)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Analysis Page -->
+        <div x-show="currentPage === 'analysis'" class="space-y-12 animate-fade-in-up" x-cloak>
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-2 h-10 bg-indigo-600 rounded-full"></div>
+                <h2 class="text-3xl font-black tracking-tight" x-text="translations[lang].nav.analysis"></h2>
+            </div>
+
+            <!-- PESTEL Section -->
+            <div :class="theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white'" class="p-8 rounded-3xl border shadow-xl">
+                <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                    <i data-lucide="globe-2" class="text-indigo-500"></i>
+                    外部環境分析 (PESTEL)
+                </h3>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="space-y-2">
+                        <div class="text-indigo-600 font-black flex items-center gap-2">P - Political</div>
+                        <p class="text-sm opacity-80 leading-relaxed" x-text="translations[lang].analysis.pestel.p"></p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-indigo-600 font-black flex items-center gap-2">E - Economic</div>
+                        <p class="text-sm opacity-80 leading-relaxed" x-text="translations[lang].analysis.pestel.e"></p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-indigo-600 font-black flex items-center gap-2">S - Social</div>
+                        <p class="text-sm opacity-80 leading-relaxed" x-text="translations[lang].analysis.pestel.s"></p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-indigo-600 font-black flex items-center gap-2">T - Technological</div>
+                        <p class="text-sm opacity-80 leading-relaxed">生成式 AI 的興起，帶動對邊緣運算 (Edge AI) 晶片的爆發性需求。</p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-indigo-600 font-black flex items-center gap-2">E - Environmental</div>
+                        <p class="text-sm opacity-80 leading-relaxed">追求 ESG 永續，開發更低功耗、更高效能的綠色晶片。</p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-indigo-600 font-black flex items-center gap-2">L - Legal</div>
+                        <p class="text-sm opacity-80 leading-relaxed">各國反壟斷法與專利權訴訟（如與 Qualcomm 的專利交互授權）。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VRIO Section -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-indigo-900 text-white'" class="p-8 rounded-3xl border">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <i data-lucide="gem" class="text-indigo-400"></i>
+                        資源評價 (VRIO)
+                    </h3>
+                    <div class="space-y-6">
+                        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md">
+                            <span class="inline-block px-2 py-0.5 rounded bg-indigo-500 text-[10px] font-bold mb-2">Valuable & Rare</span>
+                            <h4 class="font-bold mb-2" x-text="translations[lang].analysis.vrio.r1"></h4>
+                            <p class="text-xs opacity-70" x-text="translations[lang].analysis.vrio.r1Desc"></p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md">
+                            <span class="inline-block px-2 py-0.5 rounded bg-blue-500 text-[10px] font-bold mb-2">Inimitable</span>
+                            <h4 class="font-bold mb-2" x-text="translations[lang].analysis.vrio.r2"></h4>
+                            <p class="text-xs opacity-70" x-text="translations[lang].analysis.vrio.r2Desc"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ansoff Section -->
+                <div :class="theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white shadow-xl'" class="p-8 rounded-3xl border">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <i data-lucide="trending-up" class="text-indigo-500"></i>
+                        成長策略 (Ansoff Matrix)
+                    </h3>
+                    <div class="flex flex-col h-full justify-between pb-8">
+                        <div>
+                            <p class="text-sm opacity-80 leading-loose mb-6" x-text="translations[lang].analysis.ansoff.desc"></p>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="border-2 border-slate-100 dark:border-slate-700 p-4 rounded-2xl">
+                                    <h5 class="text-xs font-bold text-slate-400 mb-2 uppercase">市場開發</h5>
+                                    <p class="text-xs font-bold">進軍高階 AI 手機市場</p>
+                                </div>
+                                <div class="border-2 border-indigo-100 dark:border-indigo-900 p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-900/20">
+                                    <h5 class="text-xs font-bold text-indigo-500 mb-2 uppercase">多角化策略</h5>
+                                    <p class="text-xs font-bold">Dimensity Auto 車用晶片</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Page -->
+        <div x-show="currentPage === 'performance'" class="animate-fade-in-up" x-cloak>
+            <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white'" class="p-10 rounded-3xl border shadow-2xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-black mb-2" x-text="translations[lang].performance.title"></h2>
+                        <p class="text-sm opacity-60 font-medium" x-text="translations[lang].performance.desc"></p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-bold">
+                        <span class="flex items-center gap-2"><div class="w-3 h-3 bg-indigo-500 rounded-sm"></div> 年度營收 (Billion NTD)</span>
+                    </div>
+                </div>
+                
+                <div class="h-80 flex items-end justify-around gap-4 px-4 border-b-2 border-slate-100 dark:border-slate-700">
+                    <template x-for="data in financialData" :key="data.year">
+                        <div class="flex-1 flex flex-col items-center group relative h-full justify-end">
+                            <!-- Tooltip -->
+                            <div class="absolute bottom-[calc(var(--h)+10px)] opacity-0 group-hover:opacity-100 transition-all duration-300 transform group-hover:-translate-y-2 pointer-events-none z-10">
+                                <div class="bg-indigo-600 text-white text-[10px] px-2 py-1 rounded shadow-lg font-mono">
+                                    <span x-text="data.revenue"></span> B
+                                </div>
+                            </div>
+                            <!-- Bar -->
+                            <div 
+                                class="w-full max-w-[40px] bg-indigo-500 group-hover:bg-indigo-400 rounded-t-xl transition-all duration-500 cursor-help" 
+                                :style="`height: ${(data.revenue/600)*100}%; --h: ${(data.revenue/600)*100}%` "
+                            ></div>
+                            <!-- Label -->
+                            <div class="absolute -bottom-8">
+                                <span class="text-[10px] font-black opacity-60" x-text="data.year"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="mt-20 grid grid-cols-2 sm:grid-cols-4 gap-8">
+                    <div class="text-center">
+                        <span class="text-[10px] font-black opacity-40 uppercase tracking-widest block mb-1">毛利率</span>
+                        <span class="text-2xl font-black text-indigo-600">47.4%</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[10px] font-black opacity-40 uppercase tracking-widest block mb-1">研發投入佔比</span>
+                        <span class="text-2xl font-black text-blue-600">~20%</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[10px] font-black opacity-40 uppercase tracking-widest block mb-1">市場份額 (SoC)</span>
+                        <span class="text-2xl font-black text-indigo-600">36%</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[10px] font-black opacity-40 uppercase tracking-widest block mb-1">全球排名</span>
+                        <span class="text-2xl font-black text-blue-600">#1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Page -->
+        <div x-show="currentPage === 'interactive'" class="animate-fade-in-up space-y-12" x-cloak>
+            <div class="text-center max-w-2xl mx-auto space-y-4">
+                <h2 class="text-4xl font-black" x-text="translations[lang].interactive.title"></h2>
+                <p class="opacity-60 font-medium">透過互動翻牌與隨堂測驗，快速掌握聯發科技的核心競爭力與策略精髓。</p>
+            </div>
+
+            <!-- Flashcards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <template x-for="card in translations[lang].interactive.cards" :key="card.front">
+                    <div class="group h-48 perspective-1000 cursor-pointer">
+                        <div class="relative h-full w-full rounded-3xl transition-all duration-500 transform-style-3d group-hover:rotate-y-180 shadow-sm border dark:border-slate-700">
+                            <!-- Front -->
+                            <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white'" class="absolute inset-0 flex flex-col items-center justify-center rounded-3xl p-6 text-center backface-hidden">
+                                <i data-lucide="help-circle" class="w-8 h-8 text-indigo-500 mb-4 opacity-20"></i>
+                                <span class="font-black text-lg" x-text="card.front"></span>
+                                <span class="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">點擊翻轉查看解析</span>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 flex items-center justify-center rounded-3xl p-8 text-center backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-blue-700 text-white">
+                                <span class="text-sm font-bold leading-relaxed" x-text="card.back"></span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Quiz -->
+            <div :class="theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white'" class="max-w-3xl mx-auto p-10 rounded-3xl border shadow-2xl overflow-hidden relative">
+                <div class="absolute top-0 right-0 p-8 opacity-10">
+                    <i data-lucide="brain" class="w-24 h-24"></i>
+                </div>
+                <h3 class="text-2xl font-black mb-10 flex items-center gap-3">
+                    <i data-lucide="check-circle" class="text-green-500"></i>
+                    策略知識隨堂測驗
+                </h3>
+                
+                <div class="space-y-10">
+                    <template x-for="(q, qIndex) in translations[lang].interactive.quiz" :key="qIndex">
+                        <div class="space-y-4">
+                            <p class="font-black text-lg flex items-center gap-4">
+                                <span class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs" x-text="qIndex+1"></span>
+                                <span x-text="q.q"></span>
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <template x-for="(opt, oIndex) in q.options" :key="oIndex">
+                                    <button 
+                                        @click="quizScores[qIndex] = oIndex" 
+                                        :class="quizScores[qIndex] === oIndex ? 'bg-indigo-600 border-indigo-600 text-white scale-105 shadow-lg' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
+                                        class="px-6 py-3 text-xs font-bold rounded-xl border-2 transition-all transform active:scale-95"
+                                        x-text="opt"
+                                    ></button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="mt-12 pt-8 border-t dark:border-slate-700 flex items-center justify-between">
+                    <button 
+                        @click="showQuizResult = true" 
+                        class="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-black shadow-xl shadow-indigo-200 dark:shadow-none hover:bg-indigo-700 transition"
+                    >
+                        送出答案
+                    </button>
+                    
+                    <div x-show="showQuizResult" class="flex items-center gap-4 animate-bounce">
+                        <div class="p-3 bg-green-100 text-green-600 rounded-full">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <span class="font-black text-indigo-600 text-lg" x-text="getQuizResultText()"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Page -->
+        <div x-show="currentPage === 'team'" class="animate-fade-in-up space-y-10" x-cloak>
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-2 h-10 bg-indigo-600 rounded-full"></div>
+                <h2 class="text-3xl font-black tracking-tight">團隊介紹與反思</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Group Members -->
+                <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white'" class="p-8 rounded-3xl border shadow-xl">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2 text-indigo-500">
+                        <i data-lucide="users-2"></i>
+                        小組成員介紹
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-700/50">
+                            <span class="font-black">G11 - Group Members</span>
+                            <span class="text-xs opacity-50">1142 國際策略管理</span>
+                        </div>
+                        <p class="text-sm opacity-70 leading-relaxed">我們是第 11 小組，本專案由全體組員共同參與資料蒐集、策略分析框架發想、網頁設計以及內容校對。透過本次製作歷程，我們深刻體會到 AI 工具在輔助策略思考與網頁開發上的強大成效。</p>
+                    </div>
+                </div>
+
+                <!-- AI Usage -->
+                <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white'" class="p-8 rounded-3xl border shadow-xl">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2 text-blue-500">
+                        <i data-lucide="bot"></i>
+                        AI 工具運用揭露
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-[10px] font-black uppercase">Gemini 2.5 Flash</span>
+                            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-600 text-[10px] font-black uppercase">NotebookLM</span>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black uppercase">Tailwind UI</span>
+                        </div>
+                        <p class="text-sm opacity-70 leading-relaxed whitespace-pre-line" x-text="translations[lang].team.aiDesc"></p>
+                    </div>
+                </div>
+
+                <!-- Collaboration Reflection -->
+                <div :class="theme === 'dark' ? 'bg-slate-800' : 'bg-white'" class="p-8 rounded-3xl border shadow-xl md:col-span-2">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2 text-violet-500">
+                        <i data-lucide="refresh-cw"></i>
+                        製作歷程反思
+                    </h3>
+                    <div class="grid sm:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-black text-sm mb-2 text-indigo-600 uppercase tracking-widest">挑戰與解決</h4>
+                            <p class="text-sm opacity-70">要在單一網頁中呈現豐富的策略模型（PESTEL, VRIO, Ansoff）且不顯擁擠，我們透過組件化思維與標籤分頁機制，讓使用者能直覺地在不同維度的分析中切換。</p>
+                        </div>
+                        <div>
+                            <h4 class="font-black text-sm mb-2 text-blue-600 uppercase tracking-widest">團隊收穫</h4>
+                            <p class="text-sm opacity-70">不只是完成報告，更學會了如何將硬性的策略管理模型「視覺化」與「互動化」，提升讀者的參與感與學習效率。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer :class="theme === 'dark' ? 'border-slate-800 bg-slate-900/50' : 'border-slate-200 bg-slate-50/50'" class="py-16 border-t mt-auto">
+        <div class="max-w-4xl mx-auto px-4 text-center space-y-8">
+            <div class="space-y-3">
+                <h4 class="font-black text-2xl bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-blue-500 tracking-tighter" x-text="translations[lang].footer.course"></h4>
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-8 text-sm font-bold opacity-80 uppercase tracking-widest">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="user-check" class="text-indigo-500 w-4 h-4"></i>
+                        <span x-text="translations[lang].footer.professor"></span>
+                    </span>
+                    <span class="opacity-30 hidden sm:inline">/</span>
+                    <span class="text-xs opacity-60" x-text="translations[lang].footer.assistants"></span>
+                </div>
+            </div>
+            
+            <div class="pt-10 border-t border-slate-200 dark:border-slate-800 space-y-4">
+                <p class="text-xs font-black opacity-40 uppercase tracking-[0.3em]" x-text="translations[lang].footer.copyright"></p>
+                <div class="flex justify-center gap-4 opacity-30">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                    <i data-lucide="code" class="w-5 h-5"></i>
+                    <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function appData() {
+            return {
+                lang: 'zh',
+                theme: 'light',
+                currentPage: 'home',
+                // Google Drive Audio Link (Direct Download)
+                audioUrl: "https://docs.google.com/uc?export=download&id=1e1edm9bJfzKJmDPMY19wpM7AXKoLs8kJ",
+                quizScores: { 0: null, 1: null },
+                showQuizResult: false,
+                financialData: [
+                    { year: "2021", revenue: 493.4 },
+                    { year: "2022", revenue: 548.8 },
+                    { year: "2023", revenue: 433.4 },
+                    { year: "2024E", revenue: 510.5 },
+                    { year: "2025E", revenue: 565.0 }
+                ],
+                translations: {
+                    zh: {
+                        nav: { home: "首頁", overview: "公司簡介", analysis: "策略分析", performance: "營運績效", interactive: "互動專區", team: "團隊與AI" },
+                        hero: { title: "聯發科技企業策略分析", subtitle: "這是一份關於半導體領導者聯發科技 (MediaTek) 在 5G 與 AI 時代如何運用核心資源建立全球競爭優勢的深度研究。", listenBtn: "語音導覽", jumpTo: "快速跳轉：", audioTitle: "專案核心介紹" },
+                        motivation: { title: "研究動機", content: "聯發科技身為全球無晶圓廠半導體公司領導者，成功從光碟機與電視晶片轉型至 5G 手機與 AIoT 市場。面對高通的強力競爭與 Edge AI 的興起，聯發科如何透過高度整合與成本優勢建立競爭障礙，是本專案研究的核心目標。" },
+                        overview: { 
+                            title: "公司簡介 (Overview)", vision: "企業願景", visionDesc: "提升與豐富大眾生活，成為全球最優秀的半導體公司。", 
+                            mission: "企業使命", missionDesc: "提供最優異的行動通訊、數位多媒體及無線連接方案。", 
+                            value: "核心價值", valueDesc: "誠信、勇氣、深思熟慮、團隊合作、不斷學習。",
+                            metrics: { scope: "主要產品: 5G 手機晶片、AIoT、車載電子", hq: "總部: 台灣新竹科學園區 (HSP)", tech: "旗艦產品: 天璣 (Dimensity) 系列", revenue: "2023 營收: 4,334 億 NTD", stock: "股票代號: 2454.TW" }
+                        },
+                        analysis: {
+                            pestel: { title: "PESTEL 分析", p: "政治：中美科技冷戰下，身為台灣企業具備獨特的中立供應鏈地位。", e: "經濟：全球通膨影響消費型電子需求，但高階 5G 晶片毛利穩定提升。", s: "社會：偏遠地區數位包容需求增加，帶動平價 5G 手機普及化。" },
+                            vrio: { title: "VRIO 資源評價", r1: "高度整合 SoC 設計能力", r1Desc: "整合 Modem、CPU 與 AI 處理器，具備競爭對手難以快速模仿的技術密度。", r2: "低功耗技術與成本管理", r2Desc: "在同樣效能下提供更優異的電池續航力，為手機廠商提供極佳的 CP 值。" },
+                            ansoff: { title: "安索夫策略矩陣", desc: "聯發科採取「多角化策略 (Diversification)」，不僅穩固手機市場，更積極跨入車用電子 (Dimensity Auto) 與客製化 AI 晶片 (ASIC) 市場。" }
+                        },
+                        performance: { title: "營運績效分析", desc: "2021-2025 營收趨勢圖 (單位：十億新台幣)" },
+                        interactive: {
+                            title: "互動學習區", flashcardTitle: "關鍵策略模型", quizTitle: "隨堂小測驗",
+                            cards: [ 
+                                { front: "天璣 (Dimensity)", back: "聯發科最成功的高階旗艦手機 SoC 品牌，打破高通長期壟斷。" }, 
+                                { front: "Edge AI", back: "在裝置端直接進行 AI 推論技術，減少延遲並保護隱私，是 MTK 未來核心。" },
+                                { front: "ASIC", back: "客製化特殊應用積體電路，為 Google、Meta 等大廠開發專屬晶片。" }
+                            ],
+                            quiz: [ 
+                                { q: "聯發科最主要的 5G 晶片旗艦品牌為？", options: ["驍龍 (Snapdragon)", "天璣 (Dimensity)", "麒麟 (Kirin)"], ans: 1 },
+                                { q: "在 VRIO 分析中，聯發科最難以被模仿的資源是？", options: ["高度整合 SoC 技術", "公司商標設計", "辦公大樓外觀"], ans: 0 }
+                            ],
+                            quizResults: ["太強了！您是策略大師！", "表現不錯！可以再複習細節。", "再看一遍報告，您會更專業！"]
+                        },
+                        team: { title: "團隊與歷程", collabDesc: "G11 小組共同協作完成。", aiDesc: "1. 輔助 PESTEL 分析之背景資料蒐集與結構化。\n2. 使用 Alpine.js 與 Tailwind CSS 進行網頁前端開發與動畫優化。\n3. 生成與校對多國語言翻譯內容，確保術語準確性。" },
+                        footer: { course: "1142 國際策略管理期末競賽", professor: "授課教授：梅筱珍 教授", assistants: "助教：戴子然、王毓翰", copyright: "© 2026 G11 MediaTek Case Study. All rights reserved." }
+                    },
+                    en: {
+                        nav: { home: "Home", overview: "Overview", analysis: "Strategy", performance: "Performance", interactive: "Interactive", team: "Team & AI" },
+                        hero: { title: "MediaTek Strategic Report", subtitle: "Deep dive into how MediaTek, a leader in IC design, leverages its core resources for global advantage in 5G and AI.", listenBtn: "Audio Guide", jumpTo: "Quick Links:", audioTitle: "Audio Intro" },
+                        overview: { 
+                            title: "Company Overview", vision: "Vision", visionDesc: "To enrich everyone's life with innovation.", 
+                            mission: "Mission", missionDesc: "The most efficient mobile and multimedia solutions.", 
+                            value: "Core Values", valueDesc: "Integrity, Courage, Teamwork, Learning.",
+                            metrics: { scope: "Products: 5G SoC, AIoT, Auto", hq: "HQ: Hsinchu, Taiwan", tech: "Flagship: Dimensity", revenue: "Revenue: 433B NTD", stock: "Ticker: 2454.TW" }
+                        },
+                        footer: { course: "1142 IS Management", professor: "Instructor: Prof. Mei", assistants: "TAs: Tzu-Jan, Yu-Han", copyright: "© 2026 G11 MediaTek Case Study. All rights reserved." }
+                    }
+                },
+                init() {
+                    lucide.createIcons();
+                    // Re-render icons on page change
+                    this.$watch('currentPage', () => {
+                        this.$nextTick(() => lucide.createIcons());
+                    });
+                    this.$watch('theme', () => {
+                        this.$nextTick(() => lucide.createIcons());
+                    });
+                },
+                toggleLang() { 
+                    this.lang = this.lang === 'zh' ? 'en' : 'zh'; 
+                },
+                toggleTheme() { 
+                    this.theme = this.theme === 'dark' ? 'light' : 'dark'; 
+                },
+                getQuizResultText() {
+                    if (this.quizScores[0] === null || this.quizScores[1] === null) return "請完成測驗";
+                    let score = (this.quizScores[0] === 1 ? 1 : 0) + (this.quizScores[1] === 0 ? 1 : 0);
+                    return this.translations[this.lang].interactive.quizResults[2 - score];
+                },
+                handleVoiceNavigation() {
+                    const synth = window.speechSynthesis;
+                    if (synth.speaking) {
+                        synth.cancel();
+                        return;
+                    }
+                    let text = this.lang === 'zh' 
+                        ? "歡迎觀看第11小組的聯發科技策略分析報告。聯發科技是全球無晶圓廠半導體領導者，致力於行動通訊與邊緣AI技術。" 
+                        : "Welcome to Group 11's MediaTek Strategic Report. MediaTek is a global leader in fabless semiconductors.";
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = this.lang === 'zh' ? 'zh-TW' : 'en-US';
+                    utterance.rate = 1.1;
+                    synth.speak(utterance);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
